@@ -148,14 +148,14 @@ app.get('/healthz', async (req, res) => {
 });
 
 /* roles and permissions: 0 = none, 1 = view, 2 = edit */
-const MODULES = { dashboard: 'דשבורד', customers: 'לקוחות', service: 'קריאות שירות', billing: 'גבייה ומסמכים', sales: 'מכירות מחשוב', finance: 'כספים (הוצאות, בנק, דוח)', projects: 'פרויקטים ומצלמות', devices: 'מחשבים (RMM)', pricelist: 'מחירון', settings: 'הגדרות', users: 'משתמשים והרשאות' };
+const MODULES = { dashboard: 'דשבורד', customers: 'לקוחות', service: 'קריאות שירות', billing: 'גבייה ומסמכים', sales: 'מכירות מחשוב', finance: 'כספים (הוצאות, בנק, דוח)', projects: 'פרויקטים ומצלמות', devices: 'מחשבים (RMM)', calendar: 'יומן', pricelist: 'מחירון', settings: 'הגדרות', users: 'משתמשים והרשאות' };
 const ROLES = {
-  admin:      { label: 'מנהל מערכת', perms: { dashboard: 2, customers: 2, service: 2, billing: 2, sales: 2, finance: 2, projects: 2, devices: 2, pricelist: 2, settings: 2, users: 2 } },
-  manager:    { label: 'מנהל', perms: { dashboard: 2, customers: 2, service: 2, billing: 2, sales: 2, finance: 2, projects: 2, devices: 0, pricelist: 2, settings: 2, users: 0 } },
-  office:     { label: 'מנהל משרד', perms: { dashboard: 1, customers: 2, service: 2, billing: 2, sales: 2, finance: 1, projects: 1, devices: 0, pricelist: 1, settings: 0, users: 0 } },
-  accountant: { label: 'הנהלת חשבונות', perms: { dashboard: 1, customers: 1, service: 0, billing: 2, sales: 1, finance: 2, projects: 0, devices: 0, pricelist: 1, settings: 0, users: 0 } },
-  sales:      { label: 'מכירות', perms: { dashboard: 1, customers: 2, service: 1, billing: 1, sales: 2, finance: 0, projects: 2, devices: 0, pricelist: 1, settings: 0, users: 0 } },
-  technician: { label: 'טכנאי', perms: { dashboard: 1, customers: 1, service: 2, billing: 0, sales: 1, finance: 0, projects: 2, devices: 0, pricelist: 1, settings: 0, users: 0 } },
+  admin:      { label: 'מנהל מערכת', perms: { dashboard: 2, customers: 2, service: 2, billing: 2, sales: 2, finance: 2, projects: 2, devices: 2, calendar: 2, pricelist: 2, settings: 2, users: 2 } },
+  manager:    { label: 'מנהל', perms: { dashboard: 2, customers: 2, service: 2, billing: 2, sales: 2, finance: 2, projects: 2, devices: 0, calendar: 2, pricelist: 2, settings: 2, users: 0 } },
+  office:     { label: 'מנהל משרד', perms: { dashboard: 1, customers: 2, service: 2, billing: 2, sales: 2, finance: 1, projects: 1, devices: 0, calendar: 2, pricelist: 1, settings: 0, users: 0 } },
+  accountant: { label: 'הנהלת חשבונות', perms: { dashboard: 1, customers: 1, service: 0, billing: 2, sales: 1, finance: 2, projects: 0, devices: 0, calendar: 1, pricelist: 1, settings: 0, users: 0 } },
+  sales:      { label: 'מכירות', perms: { dashboard: 1, customers: 2, service: 1, billing: 1, sales: 2, finance: 0, projects: 2, devices: 0, calendar: 2, pricelist: 1, settings: 0, users: 0 } },
+  technician: { label: 'טכנאי', perms: { dashboard: 1, customers: 1, service: 2, billing: 0, sales: 1, finance: 0, projects: 2, devices: 0, calendar: 2, pricelist: 1, settings: 0, users: 0 } },
   custom:     { label: 'מותאם אישית', perms: {} }
 };
 function effPerms(u) {
@@ -175,6 +175,7 @@ function pathModule(p) {
   if (/^(customers)$/.test(c)) return 'customers';
   if (/^(tickets)$/.test(c)) return 'service';
   if (/^(projects|summaries)$/.test(c)) return 'projects';
+  if (/^(calendar)$/.test(c)) return 'calendar';
   if (/^(pricelists|plitems|plinbox)$/.test(c)) return 'pricelist';
   if (/^(catalog)$/.test(c)) return 'catalog';
   if (/^(extkeys|plsources|sumitcustcfg)$/.test(c)) return 'settings';
