@@ -1353,10 +1353,13 @@ async function syncCustomersFromSumit(user, folderHint, folderIds) {
     const use = chosen.length ? chosen : auto ? [auto] : [];
     if (!use.length) throw new SumitError('לא נמצאה תיקיית לקוחות בסאמיט. בחר תיקיות במסך הלקוחות. התיקיות שנמצאו: ' + (folders.map(f => f.name).join(', ') || 'אין'));
     const folder = { id: use.map(f => f.id).join(','), name: use.map(f => f.name).join(', ') };
+    // only pull the chosen folder itself, not its inherited sub-folders (Sumit confirmed IncludeInheritedFolders=true
+    // also returns sub-folder contacts, inflating both the customer count and the API usage). Opt in via config.
+    const inherit = !!(cfg && cfg.data && cfg.data.includeInherited);
     const fetchAll = async folderParam => {
       const ents = [];
       for (let page = 0, start = 0, more = true; more && page < 300; page++) {
-        const d = await sumitCall('/crm/data/listentities/', { Folder: folderParam, IncludeInheritedFolders: true, Filters: [], Order: null, Paging: { StartIndex: start, PageSize: 100 }, LoadProperties: true }, user, 'cust list ' + start);
+        const d = await sumitCall('/crm/data/listentities/', { Folder: folderParam, IncludeInheritedFolders: inherit, Filters: [], Order: null, Paging: { StartIndex: start, PageSize: 500 }, LoadProperties: true }, user, 'cust list ' + start);
         const got = d.Entities || []; got.forEach(x => ents.push(x)); start += got.length; more = !!d.HasNextPage && got.length > 0;
       }
       return ents;
@@ -2023,8 +2026,23 @@ async function main() {
     }
     socket.destroy();
   });
-  const autoSync = async () => { try { if (await getSumitCreds()) { try { const c = await syncCustomersFromSumit(null); console.log('sumit customers sync:', JSON.stringify(Object.assign({}, c.stats, { sampleKeys: undefined }))); } catch (e) { console.log('sumit customers sync failed:', e.message); } const r = await syncFromSumit(null, 120); console.log('sumit sync:', JSON.stringify(r.stats)); } } catch (e) { console.log('sumit sync failed:', e.message); } };
-  if (process.env.SUMIT_AUTO_SYNC !== 'false') { setTimeout(autoSync, 90e3).unref(); setInterval(autoSync, 60 * 60e3).unref(); }
+  const SYNC_STATE_DOC = 'data/users/team/root/sumitsyncstate';
+  const lastAutoSync = async () => { try { const r = await pool.query('SELECT data FROM docs WHERE path = $1', [SYNC_STATE_DOC]); return r.rows[0] ? (+r.rows[0].data.lastAuto || 0) : 0; } catch (e) { return 0; } };
+  const autoSync = async (force) => {
+    try {
+      if (!(await getSumitCreds())) return;
+      // skip on frequent restarts: only the scheduled nightly run (force) ignores this guard
+      if (!force && Date.now() - (await lastAutoSync()) < 18 * 60 * 60e3) { console.log('sumit auto-sync skipped (synced recently)'); return; }
+      try { await writeDoc(SYNC_STATE_DOC, { lastAuto: Date.now() }, null); } catch (e) {}
+      try { const c = await syncCustomersFromSumit(null); console.log('sumit customers sync:', JSON.stringify(Object.assign({}, c.stats, { sampleKeys: undefined }))); } catch (e) { console.log('sumit customers sync failed:', e.message); }
+      const r = await syncFromSumit(null, 120); console.log('sumit sync:', JSON.stringify(r.stats));
+    } catch (e) { console.log('sumit sync failed:', e.message); }
+  };
+  if (process.env.SUMIT_AUTO_SYNC !== 'false') {
+    const msUntil = h => { const n = new Date(), t = new Date(n); t.setHours(h, 0, 0, 0); if (t <= n) t.setDate(t.getDate() + 1); return t - n; };
+    setTimeout(() => autoSync(false), 120e3).unref();                                   // once shortly after start (guarded)
+    setTimeout(() => { autoSync(true); setInterval(() => autoSync(true), 24 * 60 * 60e3).unref(); }, msUntil(3)).unref(); // then daily ~03:00
+  }
   const srcTick = () => runDueSources().catch(e => console.log('price list sources failed:', e.message));
   const mailTick = () => pollExpenseMail().then(r => { if (r && r.mails) console.log('expense mail:', JSON.stringify(r)); }).catch(e => console.log('expense mail failed:', e.message));
   setTimeout(mailTick, 2 * 60e3).unref(); setInterval(mailTick, 10 * 60e3).unref();
