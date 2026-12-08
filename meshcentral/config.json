@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Ylianst/MeshCentral/master/meshcentral-config-schema.json",
+  "settings": {
+    "cert": "remote.toranit.co.il",
+    "port": 4430,
+    "aliasPort": 443,
+    "redirPort": 0,
+    "tlsOffload": true,
+    "WANonly": true,
+    "selfUpdate": false,
+    "allowFraming": false,
+    "agentPong": 300,
+    "autoBackup": {
+      "backupIntervalHours": 24,
+      "keepLastDaysBackup": 14
+    }
+  },
+  "domains": {
+    "": {
+      "certUrl": "https://remote.toranit.co.il/",
+      "title": "תורניט",
+      "title2": "תמיכה מרחוק",
+      "titlePicture": "/branding/title.png",
+      "loginPicture": "/branding/login.png",
+      "welcomeText": "מערכת התמיכה מרחוק של תורניט",
+      "siteStyle": 2,
+      "newAccounts": false,
+      "agentCustomization": {
+        "displayName": "Toranit Support",
+        "description": "Toranit Remote Support Agent",
+        "companyName": "Toranit",
+        "serviceName": "ToranitSupport",
+        "image": "/branding/agent.png",
+        "fileName": "ToranitSupport",
+        "foregroundColor": "#FFFFFF",
+        "backgroundColor": "#272336"
+      },
+      "consentMessages": {
+        "title": "תורניט - בקשת גישה",
+        "desktop": "טכנאי תורניט {0} מבקש גישה למחשב שלך. לאשר?",
+        "terminal": "טכנאי תורניט {0} מבקש גישה לשורת הפקודה. לאשר?",
+        "files": "טכנאי תורניט {0} מבקש גישה לקבצים. לאשר?",
+        "consentTimeout": 60,
+        "autoAcceptOnTimeout": false
+      }
+    }
+  }
+}

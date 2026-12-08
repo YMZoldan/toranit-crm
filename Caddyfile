@@ -1,0 +1,7 @@
+{$SUPPORT_DOMAIN} {
+	reverse_proxy portal:3000
+}
+
+{$MESH_DOMAIN} {
+	reverse_proxy meshcentral:4430
+}

@@ -1,0 +1,46 @@
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - SUPPORT_DOMAIN=${SUPPORT_DOMAIN}
+      - MESH_DOMAIN=${MESH_DOMAIN}
+
+  meshcentral:
+    build: ./meshcentral
+    restart: unless-stopped
+    volumes:
+      - mesh_data:/opt/mc/meshcentral-data
+      - mesh_files:/opt/mc/meshcentral-files
+      - mesh_backups:/opt/mc/meshcentral-backups
+      - ./branding:/opt/mc/meshcentral-web/public/branding:ro
+
+  portal:
+    build: ./portal
+    restart: unless-stopped
+    environment:
+      - MESH_URL=wss://${MESH_DOMAIN}
+      - MESH_USER=${MESH_USER}
+      - MESH_PASS=${MESH_PASS}
+      - GROUP_QUICK=${GROUP_QUICK}
+      - GROUP_PERSIST=${GROUP_PERSIST}
+      - ADMIN_PASS=${ADMIN_PASS}
+      - CODE_TTL_MIN=${CODE_TTL_MIN:-30}
+    volumes:
+      - portal_data:/app/data
+      - ./branding:/app/public/branding:ro
+
+volumes:
+  caddy_data:
+  caddy_config:
+  mesh_data:
+  mesh_files:
+  mesh_backups:
+  portal_data:

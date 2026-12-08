@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תורניט - תמיכה מרחוק</title>
+<link rel="icon" href="/branding/favicon.png">
+<style>
+  :root { --brand:#272336; --brand2:#EB5A44; --bg:#F4F6FA; --text:#1A1F2B; --muted:#5B6475; --err:#C62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--bg); font-family:"Segoe UI",Arial,sans-serif; color:var(--text); }
+  .card { background:#fff; width:min(440px,92vw); padding:40px 32px; border-radius:16px;
+          box-shadow:0 8px 30px rgba(39,35,54,.12); text-align:center; }
+  .logo { max-width:200px; max-height:80px; margin-bottom:18px; }
+  h1 { font-size:24px; margin:0 0 8px; color:var(--brand); }
+  p { color:var(--muted); margin:0 0 24px; line-height:1.5; }
+  input { width:100%; font-size:32px; letter-spacing:12px; text-align:center; padding:14px;
+          border:2px solid #D5DBE6; border-radius:10px; direction:ltr; outline:none; }
+  input:focus { border-color:var(--brand2); }
+  button { width:100%; margin-top:16px; padding:14px; font-size:18px; font-weight:600; color:#fff;
+           background:var(--brand2); border:0; border-radius:10px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:default; }
+  .err { color:var(--err); min-height:22px; margin-top:12px; }
+  .steps { display:none; text-align:right; background:#FDEEEB; border-radius:10px; padding:16px 20px; margin-top:18px; }
+  .steps ol { margin:0; padding-right:18px; line-height:1.9; }
+  .foot { margin-top:26px; font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="logo" src="/branding/logo.png" alt="תורניט" onerror="this.style.display='none'">
+  <h1>תמיכה מרחוק</h1>
+  <p>הכנס את הקוד בן 6 הספרות שקיבלת מהטכנאי של תורניט</p>
+  <form id="f" autocomplete="off">
+    <input id="code" inputmode="numeric" maxlength="6" pattern="\d{6}" placeholder="______" autofocus>
+    <button id="btn" type="submit">התחבר</button>
+  </form>
+  <div class="err" id="err"></div>
+  <div class="steps" id="steps">
+    <ol>
+      <li>הקובץ <b>ToranitSupport</b> יורד עכשיו.</li>
+      <li>פתח אותו מתיקיית ההורדות.</li>
+      <li>כשהטכנאי יבקש גישה, לחץ <b>אישור</b>.</li>
+    </ol>
+  </div>
+  <div class="foot">החיבור מתבצע רק באישורך ומתנתק בסיום הטיפול.<br>תורניט · שירותי מחשוב</div>
+</div>
+<script>
+const f = document.getElementById('f'), inp = document.getElementById('code'),
+      btn = document.getElementById('btn'), err = document.getElementById('err'),
+      steps = document.getElementById('steps');
+inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g,'').slice(0,6); err.textContent=''; });
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (inp.value.length !== 6) { err.textContent = 'הקוד צריך להיות בן 6 ספרות'; return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    const r = await fetch('/api/redeem', { method:'POST', headers:{'Content-Type':'application/json'},
+                                           body: JSON.stringify({ code: inp.value }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'שגיאה');
+    steps.style.display = 'block';
+    window.location.href = j.url;
+  } catch (ex) {
+    err.textContent = ex.message; btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

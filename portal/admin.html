@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>תורניט - יצירת קוד חיבור</title>
+<style>
+  :root { --brand:#272336; --bg:#F4F6FA; --muted:#5B6475; }
+  body { margin:0; background:var(--bg); font-family:"Segoe UI",Arial,sans-serif; color:#1A1F2B; }
+  .wrap { max-width:760px; margin:40px auto; padding:0 16px; }
+  .card { background:#fff; border-radius:14px; padding:24px; box-shadow:0 6px 24px rgba(39,35,54,.10); margin-bottom:20px; }
+  h1 { color:var(--brand); margin:0 0 16px; font-size:22px; }
+  label { display:block; margin:12px 0 6px; font-weight:600; }
+  input, select { width:100%; padding:10px; font-size:16px; border:1px solid #D5DBE6; border-radius:8px; }
+  button { margin-top:16px; padding:12px 22px; font-size:16px; font-weight:600; color:#fff; background:var(--brand); border:0; border-radius:8px; cursor:pointer; }
+  .code { font-size:48px; letter-spacing:10px; font-weight:700; color:var(--brand); text-align:center; direction:ltr; margin:14px 0 4px; }
+  .hint { text-align:center; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:8px; border-bottom:1px solid #E6EAF1; text-align:right; }
+  .used { color:#2E7D32; } .exp { color:#9E9E9E; } .open { color:#E65100; }
+  a { color:var(--brand); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>קוד חיבור חדש</h1>
+    <label>לקוח</label>
+    <input id="customer" placeholder="שם הלקוח / החברה">
+    <label>סוג חיבור</label>
+    <select id="mode">
+      <option value="quick">חד-פעמי (בלי התקנה, לא שורד הפעלה מחדש)</option>
+      <option value="persist">חד-פעמי עם שרידות (דורש אישור מנהל, שורד הפעלה מחדש)</option>
+    </select>
+    <button id="gen">צור קוד</button>
+    <div id="out" style="display:none">
+      <div class="code" id="code"></div>
+      <div class="hint">הלקוח נכנס ל-<b id="site"></b> ומקליד את הקוד</div>
+    </div>
+    <div id="err" style="color:#C62828;margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h1>קודים אחרונים</h1>
+    <table><thead><tr><th>קוד</th><th>לקוח</th><th>סוג</th><th>נוצר</th><th>סטטוס</th></tr></thead><tbody id="list"></tbody></table>
+    <p style="margin-top:14px">לשליטה במחשבים: <a href="#" id="meshlink" target="_blank">לוח הבקרה של MeshCentral</a></p>
+  </div>
+</div>
+<script>
+document.getElementById('site').textContent = location.host;
+document.getElementById('meshlink').href = 'https://' + location.host.replace(/^support\./, 'remote.');
+const fmt = t => new Date(t).toLocaleString('he-IL', { dateStyle:'short', timeStyle:'short' });
+async function load() {
+  const r = await fetch('/api/admin/codes'); const list = await r.json();
+  document.getElementById('list').innerHTML = list.map(c => {
+    const st = c.used ? `<span class="used">נוצל ${fmt(c.usedAt)}</span>`
+             : c.expires < Date.now() ? '<span class="exp">פג תוקף</span>' : '<span class="open">ממתין</span>';
+    return `<tr><td>${c.code}</td><td>${(c.customer||'').replace(/</g,'&lt;')}</td>
+      <td>${c.mode === 'persist' ? 'עם שרידות' : 'חד-פעמי'}</td><td>${fmt(c.created)}</td><td>${st}</td></tr>`;
+  }).join('');
+}
+document.getElementById('gen').onclick = async () => {
+  const err = document.getElementById('err'); err.textContent = '';
+  const r = await fetch('/api/admin/codes', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ customer: document.getElementById('customer').value, mode: document.getElementById('mode').value }) });
+  const j = await r.json();
+  if (!r.ok) { err.textContent = j.error; return; }
+  document.getElementById('code').textContent = j.code;
+  document.getElementById('out').style.display = 'block';
+  load();
+};
+load(); setInterval(load, 15000);
+</script>
+</body>
+</html>
