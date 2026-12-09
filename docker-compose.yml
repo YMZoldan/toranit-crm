@@ -21,6 +21,7 @@ services:
       - mesh_files:/opt/mc/meshcentral-files
       - mesh_backups:/opt/mc/meshcentral-backups
       - ./branding:/opt/mc/meshcentral-web/public/branding:ro
+      - ./branding:/opt/mc/meshcentral-data/branding:ro
 
   portal:
     build: ./portal
