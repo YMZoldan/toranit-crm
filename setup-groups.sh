@@ -2,6 +2,7 @@
 # Toranit Support - step 2 (after DNS works): device groups
 set -e
 cd /opt/toranit-support
+sed -i -E 's/^(GROUP_(QUICK|PERSIST))=([^"].* .*)$/\1="\3"/' .env
 set -a; . ./.env; set +a
 echo "== Waiting for https://$MESH_DOMAIN ..."
 for i in $(seq 1 60); do curl -fsS -o /dev/null "https://$MESH_DOMAIN/" && break; sleep 5; done

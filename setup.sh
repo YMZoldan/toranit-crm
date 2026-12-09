@@ -20,13 +20,15 @@ MESH_USER=portal
 MESH_PASS=$(rnd)Aa1!
 MESH_ADMIN_USER=admin
 MESH_ADMIN_PASS=$MESH_ADMIN_PASS
-GROUP_QUICK=Quick Support
-GROUP_PERSIST=Persistent Support
+GROUP_QUICK="Quick Support"
+GROUP_PERSIST="Persistent Support"
 ADMIN_PASS=$(rnd)
 CODE_TTL_MIN=30
 ENV
   chmod 600 .env
 fi
+# fix older .env files (unquoted values with spaces)
+sed -i -E 's/^(GROUP_(QUICK|PERSIST))=([^"].* .*)$/\1="\3"/' .env
 set -a; . ./.env; set +a
 cat > /root/toranit-credentials.txt <<CRED
 MeshCentral  https://$MESH_DOMAIN   user: $MESH_ADMIN_USER   pass: $MESH_ADMIN_PASS
