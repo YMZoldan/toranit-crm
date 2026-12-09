@@ -3,72 +3,124 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>תורניט - יצירת קוד חיבור</title>
+<title>תורניט - תמיכה מרחוק</title>
+<link rel="icon" href="/branding/favicon.png">
 <style>
-  :root { --brand:#272336; --bg:#F4F6FA; --muted:#5B6475; }
+  :root { --brand:#272336; --accent:#EB5A44; --bg:#F4F6FA; --muted:#5B6475; --ok:#2E7D32; }
+  * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); font-family:"Segoe UI",Arial,sans-serif; color:#1A1F2B; }
-  .wrap { max-width:760px; margin:40px auto; padding:0 16px; }
-  .card { background:#fff; border-radius:14px; padding:24px; box-shadow:0 6px 24px rgba(39,35,54,.10); margin-bottom:20px; }
-  h1 { color:var(--brand); margin:0 0 16px; font-size:22px; }
-  label { display:block; margin:12px 0 6px; font-weight:600; }
-  input, select { width:100%; padding:10px; font-size:16px; border:1px solid #D5DBE6; border-radius:8px; }
-  button { margin-top:16px; padding:12px 22px; font-size:16px; font-weight:600; color:#fff; background:var(--brand); border:0; border-radius:8px; cursor:pointer; }
-  .code { font-size:48px; letter-spacing:10px; font-weight:700; color:var(--brand); text-align:center; direction:ltr; margin:14px 0 4px; }
-  .hint { text-align:center; color:var(--muted); }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  th, td { padding:8px; border-bottom:1px solid #E6EAF1; text-align:right; }
-  .used { color:#2E7D32; } .exp { color:#9E9E9E; } .open { color:#E65100; }
-  a { color:var(--brand); }
+  header { background:#fff; padding:14px 24px; display:flex; align-items:center; gap:16px; box-shadow:0 2px 10px rgba(39,35,54,.06); }
+  header img { height:40px; }
+  header span { color:var(--muted); }
+  .wrap { max-width:900px; margin:24px auto; padding:0 16px; }
+  .card { background:#fff; border-radius:14px; padding:22px; box-shadow:0 6px 24px rgba(39,35,54,.08); margin-bottom:20px; }
+  .new { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .new input { flex:1; min-width:180px; padding:12px; font-size:16px; border:1px solid #D5DBE6; border-radius:10px; }
+  .toggle { display:flex; border:1px solid #D5DBE6; border-radius:10px; overflow:hidden; }
+  .toggle label { padding:11px 14px; cursor:pointer; font-size:15px; }
+  .toggle input { display:none; }
+  .toggle input:checked + span { color:#fff; }
+  .toggle label:has(input:checked) { background:var(--brand); color:#fff; }
+  button, .btn { padding:12px 22px; font-size:16px; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:10px; cursor:pointer; text-decoration:none; display:inline-block; }
+  button.sec { background:#fff; color:var(--brand); border:1px solid #D5DBE6; }
+  button:disabled { opacity:.5; cursor:default; }
+  .err { color:#C62828; margin-top:10px; }
+  .session { border:1px solid #E6EAF1; border-radius:12px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .session.ended { opacity:.55; }
+  .code { font-size:34px; font-weight:700; letter-spacing:6px; color:var(--brand); direction:ltr; min-width:170px; text-align:center; }
+  .info { flex:1; min-width:200px; }
+  .info b { font-size:17px; }
+  .meta { color:var(--muted); font-size:14px; margin-top:4px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:20px; font-size:13px; font-weight:600; margin-top:6px; }
+  .waiting { background:#FFF3E0; color:#E65100; } .redeemed { background:#E3F2FD; color:#1565C0; }
+  .online { background:#E8F5E9; color:var(--ok); } .offline { background:#ECEFF1; color:#546E7A; }
+  .ended-b, .ending { background:#ECEFF1; color:#78909C; }
+  .actions { display:flex; gap:8px; }
+  .hint { color:var(--muted); font-size:14px; margin-top:12px; line-height:1.6; }
+  h2 { margin:0 0 14px; font-size:19px; color:var(--brand); }
 </style>
 </head>
 <body>
+<header>
+  <img src="/branding/logo.png" alt="תורניט" onerror="this.style.display='none'">
+  <span>תמיכה מרחוק</span>
+</header>
 <div class="wrap">
   <div class="card">
-    <h1>קוד חיבור חדש</h1>
-    <label>לקוח</label>
-    <input id="customer" placeholder="שם הלקוח / החברה">
-    <label>סוג חיבור</label>
-    <select id="mode">
-      <option value="quick">חד-פעמי (בלי התקנה, לא שורד הפעלה מחדש)</option>
-      <option value="persist">חד-פעמי עם שרידות (דורש אישור מנהל, שורד הפעלה מחדש)</option>
-    </select>
-    <button id="gen">צור קוד</button>
-    <div id="out" style="display:none">
-      <div class="code" id="code"></div>
-      <div class="hint">הלקוח נכנס ל-<b id="site"></b> ומקליד את הקוד</div>
+    <h2>חיבור חדש</h2>
+    <div class="new">
+      <input id="customer" placeholder="שם הלקוח (לא חובה)">
+      <div class="toggle">
+        <label><input type="radio" name="mode" value="quick" checked><span>חד-פעמי</span></label>
+        <label><input type="radio" name="mode" value="persist"><span>שורד הפעלה מחדש</span></label>
+      </div>
+      <button id="gen">צור קוד</button>
     </div>
-    <div id="err" style="color:#C62828;margin-top:10px"></div>
+    <div class="err" id="err"></div>
+    <div class="hint">הלקוח נכנס ל-<b id="site"></b> ומקליד את הקוד. ברגע שהמחשב שלו מתחבר יופיע כאן כפתור <b>שליטה</b>.</div>
   </div>
+
   <div class="card">
-    <h1>קודים אחרונים</h1>
-    <table><thead><tr><th>קוד</th><th>לקוח</th><th>סוג</th><th>נוצר</th><th>סטטוס</th></tr></thead><tbody id="list"></tbody></table>
-    <p style="margin-top:14px">לשליטה במחשבים: <a href="#" id="meshlink" target="_blank">לוח הבקרה של MeshCentral</a></p>
+    <h2>חיבורים</h2>
+    <div id="list"><div class="hint">אין חיבורים עדיין.</div></div>
   </div>
 </div>
 <script>
-document.getElementById('site').textContent = location.host;
-document.getElementById('meshlink').href = 'https://' + location.host.replace(/^support\./, 'remote.');
-const fmt = t => new Date(t).toLocaleString('he-IL', { dateStyle:'short', timeStyle:'short' });
+const site = location.host;
+document.getElementById('site').textContent = site;
+const fmt = t => new Date(t).toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' });
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LABEL = { waiting:'ממתין שהלקוח יקליד את הקוד', redeemed:'הלקוח הוריד את הקובץ - ממתין שיריץ', online:'מחובר',
+  offline:'מנותק (הלקוח סגר או שהמחשב בהפעלה מחדש)', ending:'מסיים...', ended:'הסתיים' };
+const REASON = { technician:'', expired:' (הקוד פג)', timeout:' (פג זמן)' };
+
 async function load() {
-  const r = await fetch('/api/admin/codes'); const list = await r.json();
-  document.getElementById('list').innerHTML = list.map(c => {
-    const st = c.used ? `<span class="used">נוצל ${fmt(c.usedAt)}</span>`
-             : c.expires < Date.now() ? '<span class="exp">פג תוקף</span>' : '<span class="open">ממתין</span>';
-    return `<tr><td>${c.code}</td><td>${(c.customer||'').replace(/</g,'&lt;')}</td>
-      <td>${c.mode === 'persist' ? 'עם שרידות' : 'חד-פעמי'}</td><td>${fmt(c.created)}</td><td>${st}</td></tr>`;
+  const r = await fetch('/api/admin/sessions');
+  if (!r.ok) return;
+  const list = await r.json();
+  if (!list.length) return;
+  document.getElementById('list').innerHTML = list.map(s => {
+    const cls = s.status === 'ended' ? 'ended-b' : s.status;
+    const title = esc(s.customer) || 'ללא שם';
+    const pc = s.pcName ? ' · ' + esc(s.pcName) : '';
+    const mode = s.mode === 'persist' ? 'שורד הפעלה מחדש' : 'חד-פעמי';
+    const label = LABEL[s.status] + (s.status === 'ended' ? (REASON[s.endReason] || '') : '');
+    let actions = '';
+    if (s.status !== 'ended' && s.status !== 'ending') {
+      if (s.desktopUrl && s.status === 'online') actions += `<a class="btn" href="${s.desktopUrl}" target="_blank">שליטה</a>`;
+      actions += `<button class="sec" onclick="endS('${s.code}', this)">סיים טיפול</button>`;
+    }
+    return `<div class="session ${s.status === 'ended' ? 'ended' : ''}">
+      <div class="code">${s.code}</div>
+      <div class="info"><b>${title}</b>${pc}
+        <div class="meta">${mode} · נוצר ${fmt(s.created)}</div>
+        <span class="badge ${cls}">${label}</span></div>
+      <div class="actions">${actions}</div></div>`;
   }).join('');
 }
-document.getElementById('gen').onclick = async () => {
-  const err = document.getElementById('err'); err.textContent = '';
-  const r = await fetch('/api/admin/codes', { method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ customer: document.getElementById('customer').value, mode: document.getElementById('mode').value }) });
-  const j = await r.json();
-  if (!r.ok) { err.textContent = j.error; return; }
-  document.getElementById('code').textContent = j.code;
-  document.getElementById('out').style.display = 'block';
+
+async function endS(code, btn) {
+  btn.disabled = true; btn.textContent = 'מסיים...';
+  await fetch('/api/admin/sessions/' + code + '/end', { method:'POST' });
   load();
+}
+
+document.getElementById('gen').onclick = async () => {
+  const err = document.getElementById('err'), btn = document.getElementById('gen');
+  err.textContent = ''; btn.disabled = true; btn.textContent = 'יוצר...';
+  try {
+    const mode = document.querySelector('input[name=mode]:checked').value;
+    const r = await fetch('/api/admin/sessions', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ customer: document.getElementById('customer').value, mode }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'שגיאה');
+    document.getElementById('customer').value = '';
+    await load();
+  } catch (e) { err.textContent = e.message; }
+  btn.disabled = false; btn.textContent = 'צור קוד';
 };
-load(); setInterval(load, 15000);
+
+load(); setInterval(load, 4000);
 </script>
 </body>
 </html>
