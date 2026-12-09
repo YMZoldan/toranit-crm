@@ -13,7 +13,8 @@
     "autoBackup": {
       "backupIntervalHours": 24,
       "keepLastDaysBackup": 14
-    }
+    },
+    "ignoreAgentHashCheck": true
   },
   "domains": {
     "": {
