@@ -52,12 +52,10 @@ async function createGroup(name, persistent) {
   return meshid;
 }
 
-async function inviteLink(meshid, persistent) {
-  const hours = Math.max(1, Math.ceil(CODE_TTL_MIN / 60));
-  const out = await meshctrl(['generateinvitelink', '--id', meshid, '--hours', String(hours), '--flags', persistent ? '2' : '1']);
-  const m = out.match(/https?:\/\/\S+/);
-  if (!m) throw new Error('generateinvitelink: ' + out);
-  return m[0];
+// Direct download of the branded Windows x64 agent (id=4) with the group's settings embedded.
+// installflags: 1 = run without install (Connect button), 2 = install as a service.
+function agentUrl(meshid, persistent) {
+  return `${MESH_WEB}/meshagents?id=4&meshid=${encodeURIComponent(meshid.split('/').pop())}&installflags=${persistent ? 2 : 1}`;
 }
 
 async function listNodes() {
@@ -196,7 +194,7 @@ app.post('/api/admin/sessions', adminAuth, async (req, res) => {
     const db = loadDb();
     const code = newCode(db);
     const meshid = await createGroup(`T${code} ${customer}`.trim(), persistent);
-    const link = await inviteLink(meshid, persistent);
+    const link = agentUrl(meshid, persistent);
     const fresh = loadDb();
     fresh.sessions[code] = {
       mode: persistent ? 'persist' : 'quick', customer, meshid, link,
