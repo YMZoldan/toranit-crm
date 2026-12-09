@@ -14,7 +14,8 @@
       "backupIntervalHours": 24,
       "keepLastDaysBackup": 14
     },
-    "ignoreAgentHashCheck": true
+    "ignoreAgentHashCheck": true,
+    "agentTimeStampServer": false
   },
   "domains": {
     "": {
@@ -43,6 +44,14 @@
         "files": "טכנאי תורניט {0} מבקש גישה לקבצים. לאשר?",
         "consentTimeout": 60,
         "autoAcceptOnTimeout": false
+      },
+      "agentFileInfo": {
+        "icon": "branding/agent.ico",
+        "fileDescription": "Toranit Remote Support",
+        "productName": "Toranit Support",
+        "companyName": "Toranit",
+        "legalCopyright": "Toranit",
+        "originalFilename": "ToranitSupport.exe"
       }
     }
   }
